@@ -22,3 +22,7 @@ streamlit
 plotly
 matplotlib
 seaborn
+
+# Testing
+pytest
+pytest-cov

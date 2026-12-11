@@ -74,8 +74,16 @@ class CreditCardPreprocessor:
         
         # Optional PCA
         if self.use_pca:
-            # First scale all features
-            X_scaled = self.scaler.transform(X.select_dtypes(include=[np.number]).values)
+            # Scale the configured columns while preserving all numeric features
+            X_scaled = X.copy()
+            scale_cols = ['Time', 'Amount']
+            if all(col in X.columns for col in scale_cols):
+                X_scaled[scale_cols] = self.scaler.transform(X[scale_cols].values)
+            else:
+                numeric_cols = X.select_dtypes(include=[np.number]).columns
+                X_scaled[numeric_cols] = self.scaler.transform(X[numeric_cols].values)
+
+            X_scaled = X_scaled.select_dtypes(include=[np.number]).values
             self.pca = PCA(n_components=self.n_components)
             self.pca.fit(X_scaled)
         
